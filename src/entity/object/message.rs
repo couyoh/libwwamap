@@ -11,11 +11,20 @@ pub struct Message {
     // pub dynamic_parts
 }
 
+impl std::fmt::Debug for Message {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Message")
+            .field("position", &self.position)
+            .field("move_to", &self.move_to)
+            .finish()
+    }
+}
+
 pub const CHUNK_ID: u16 = 1;
 
-impl TryFrom<&Vec<u16>> for Message {
+impl TryFrom<&[u16]> for Message {
     type Error = Error;
-    fn try_from(chunk: &Vec<u16>) -> Result<Self, Self::Error> {
+    fn try_from(chunk: &[u16]) -> Result<Self, Self::Error> {
         let position = tiled::Map::try_from(&chunk[38..])?;
         let move_to = MoveTo::try_from(chunk)?;
 

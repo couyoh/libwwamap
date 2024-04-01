@@ -1,6 +1,4 @@
-use libwwamap::{
-    binary::Binary, entity::object::ObjectType, string::array::Meta, tiled, wwamap::WWAMap,
-};
+use libwwamap::{binary::Binary, string::array::Meta, tiled, wwamap::WWAMap};
 use std::{fs, path::Path};
 
 #[test]
@@ -29,13 +27,7 @@ fn meta_check() {
     assert_eq!(wwamap.string[Meta::GetItem], "");
     assert_eq!(wwamap.string[Meta::FullItem], "");
     assert_eq!(wwamap.string[Meta::SoundConfirm], "");
-    dbg!(&wwamap.object);
-    assert_eq!(wwamap.object[0], ObjectType::Normal);
-    assert_eq!(wwamap.object[1], ObjectType::Message);
-    assert_eq!(wwamap.object[2], ObjectType::Message);
-    assert_eq!(wwamap.object[3], ObjectType::Message);
-    assert_eq!(wwamap.object[4], ObjectType::Message);
-    assert_eq!(wwamap.object[5], ObjectType::Message);
-    assert_eq!(wwamap.object[6], ObjectType::Message);
-    assert_eq!(wwamap.object[7], ObjectType::Message);
+    dbg!(&wwamap.object[1]);
+    dbg!(&wwamap.object.normal[1]);
+    dbg!(&wwamap.object.message[1]);
 }

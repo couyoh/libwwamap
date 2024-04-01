@@ -25,3 +25,17 @@ impl TryFrom<&[u16]> for Status {
         })
     }
 }
+
+pub struct Entity<T> {
+    id: u16,
+    entity: T,
+}
+
+impl<T: std::fmt::Debug> std::fmt::Debug for Entity<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Entity")
+            .field("id", &self.id)
+            .field("entity", &self.entity)
+            .finish()
+    }
+}

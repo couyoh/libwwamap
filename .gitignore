@@ -2,3 +2,4 @@ target/
 pkg/
 Cargo.lock
 tests/wwamk310/
+.vscode/

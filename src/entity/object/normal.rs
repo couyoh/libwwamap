@@ -8,11 +8,21 @@ pub struct Normal {
     pub move_to: MoveTo,
 }
 
+impl std::fmt::Debug for Normal {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Normal")
+            .field("position", &self.position)
+            .field("is_layer", &self.is_layer)
+            .field("move_to", &self.move_to)
+            .finish()
+    }
+}
+
 pub const CHUNK_ID: u16 = 0;
 
-impl TryFrom<&Vec<u16>> for Normal {
+impl TryFrom<&[u16]> for Normal {
     type Error = Error;
-    fn try_from(chunk: &Vec<u16>) -> Result<Self, Self::Error> {
+    fn try_from(chunk: &[u16]) -> Result<Self, Self::Error> {
         let is_layer = chunk[4].to_le_bytes()[0] == 1;
         let position = tiled::Map::try_from(&chunk[38..])?;
         let move_to = MoveTo::try_from(chunk)?;
