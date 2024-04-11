@@ -3,6 +3,7 @@ mod error;
 mod utils;
 
 pub mod binary;
+pub mod consts;
 pub mod ext;
 pub mod string;
 pub mod tiled;

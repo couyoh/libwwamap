@@ -5,7 +5,7 @@ pub enum Error {
     NoChunk,
     UnsupportedVersion { version: u8 },
     InvalidChecksum { except: u16, actual: u16 },
-    InvalidArgument,
+    IndexOutOfBounds,
     InvalidByte { byte: u16 },
     TooSmallLength { length: usize, least: usize },
 }
@@ -36,7 +36,7 @@ impl fmt::Display for Error {
                     "This WWAMap version ({version}) is not supported as of now."
                 )
             }
-            Error::InvalidArgument => {
+            Error::IndexOutOfBounds => {
                 write!(f, "The argument is not of the expected type.")
             }
         }

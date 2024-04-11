@@ -2,7 +2,7 @@ use super::MoveTo;
 use crate::{error::Error, tiled};
 
 pub struct Message {
-    pub position: tiled::Map,
+    pub position: tiled::Coord,
     // pub image: tiled::Image,
     pub move_to: MoveTo,
     // pub sound_id,
@@ -25,7 +25,7 @@ pub const CHUNK_ID: u16 = 1;
 impl TryFrom<&[u16]> for Message {
     type Error = Error;
     fn try_from(chunk: &[u16]) -> Result<Self, Self::Error> {
-        let position = tiled::Map::try_from(&chunk[38..])?;
+        let position = tiled::Coord::try_from(&chunk[38..])?;
         let move_to = MoveTo::try_from(chunk)?;
 
         Ok(Self {
@@ -39,7 +39,7 @@ impl TryFrom<&[u16]> for Message {
 impl Default for Message {
     fn default() -> Self {
         Self {
-            position: tiled::Map::default(),
+            position: tiled::Coord::default(),
             // image: tiled::Image::Object(u16::default(), u16::default()),
             move_to: MoveTo::None,
         }

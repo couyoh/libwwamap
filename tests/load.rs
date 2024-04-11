@@ -10,8 +10,11 @@ fn meta_check() {
     let bin: Binary = Binary::decode(&buf, None).unwrap();
     let wwamap: WWAMap = bin.try_into().unwrap();
     assert_eq!(wwamap.version, 31);
-    assert_eq!(wwamap.player.position, tiled::Map { x: 5, y: 69 });
-    assert_eq!(wwamap.player.gameover_position, tiled::Map { x: 25, y: 17 });
+    assert_eq!(wwamap.player.position, tiled::Coord { x: 5, y: 69 });
+    assert_eq!(
+        wwamap.player.gameover_position,
+        tiled::Coord { x: 25, y: 17 }
+    );
     assert_eq!(wwamap.player.energy_max, 0);
     assert_eq!(wwamap.player.status.energy, 1000);
     assert_eq!(wwamap.player.status.strength, 40);

@@ -15,7 +15,7 @@ impl TryFrom<&[u16]> for Status {
     type Error = Error;
     fn try_from(arr: &[u16]) -> Result<Self, Self::Error> {
         let [a, b, c, d, ..] = arr else {
-            return Err(Error::InvalidArgument);
+            return Err(Error::IndexOutOfBounds);
         };
         Ok(Self {
             energy: *a,
