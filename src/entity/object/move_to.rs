@@ -1,10 +1,16 @@
-use crate::error::Error;
+use crate::{consts::CHUNK_WORD, error::Error};
 
 pub enum MoveTo {
     None,
     Player,
     Escape,
     Random,
+}
+
+impl PartialEq for MoveTo {
+    fn eq(&self, other: &Self) -> bool {
+        core::mem::discriminant(self) == core::mem::discriminant(other)
+    }
 }
 
 impl std::fmt::Debug for MoveTo {
@@ -31,9 +37,9 @@ impl TryFrom<u16> for MoveTo {
     }
 }
 
-impl TryFrom<&[u16]> for MoveTo {
+impl TryFrom<&[u16; CHUNK_WORD]> for MoveTo {
     type Error = Error;
-    fn try_from(v: &[u16]) -> Result<Self, Self::Error> {
+    fn try_from(v: &[u16; CHUNK_WORD]) -> Result<Self, Self::Error> {
         Self::try_from(v[32])
     }
 }

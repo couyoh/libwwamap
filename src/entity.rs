@@ -1,9 +1,12 @@
 use crate::error::Error;
 
+use self::object::ObjectType;
+
 pub mod map;
 pub mod object;
 pub mod player;
 
+pub const CHUNK_SIZE: usize = 60;
 pub struct Status {
     pub energy: u16,
     pub strength: u16,
@@ -27,15 +30,18 @@ impl TryFrom<&[u16]> for Status {
 }
 
 pub struct Entity<T> {
-    id: u16,
     entity: T,
+    raw: [u16; CHUNK_SIZE],
+}
+
+impl PartialEq<ObjectType> for &Entity<ObjectType> {
+    fn eq(&self, other: &ObjectType) -> bool {
+        self.entity == *other
+    }
 }
 
 impl<T: std::fmt::Debug> std::fmt::Debug for Entity<T> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Entity")
-            .field("id", &self.id)
-            .field("entity", &self.entity)
-            .finish()
+        write!(f, "{:?}: {:?}", &self.entity, &self.raw)
     }
 }

@@ -1,30 +1,24 @@
-use super::MoveTo;
-use crate::{error::Error, tiled};
+use super::{MoveTo, ObjectType};
+use crate::{entity::Entity, error::Error, tiled::Image};
 
 pub struct Normal {
-    pub image: tiled::Image,
-    pub is_layer: bool,
+    pub image: Image,
+    pub can_pass: bool,
     pub move_to: MoveTo,
-}
-
-impl std::fmt::Debug for Normal {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Normal")
-            .field("is_layer", &self.is_layer)
-            .field("move_to", &self.move_to)
-            .finish()
-    }
 }
 
 pub const CHUNK_ID: u16 = 0;
 
-impl TryFrom<&[u16]> for Normal {
+impl TryFrom<&Entity<ObjectType>> for Normal {
     type Error = Error;
-    fn try_from(chunk: &[u16]) -> Result<Self, Self::Error> {
+    fn try_from(e: &Entity<ObjectType>) -> Result<Self, Self::Error> {
+        let chunk = &e.raw;
+        let image = chunk.try_into()?;
+        let move_to = chunk.try_into()?;
         Ok(Self {
-            image: chunk.try_into()?,
-            is_layer: chunk[4].to_le_bytes()[0] == 1,
-            move_to: chunk.try_into()?,
+            image,
+            can_pass: chunk[4].to_le_bytes()[0] == 1,
+            move_to,
         })
     }
 }
@@ -32,8 +26,8 @@ impl TryFrom<&[u16]> for Normal {
 impl Default for Normal {
     fn default() -> Self {
         Self {
-            image: tiled::Image::default(),
-            is_layer: false,
+            image: Image::default(),
+            can_pass: false,
             move_to: MoveTo::None,
         }
     }

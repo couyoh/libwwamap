@@ -1,4 +1,5 @@
 use crate::{
+    consts::CHUNK_BYTE,
     error::Error,
     ext::{U8Ext, VecExt},
     utils::unlikely,
@@ -39,10 +40,9 @@ impl Binary {
                 let (map_array, object_array) = map_ptr.split_at(map_area);
                 let (object_array, map_entity) = object_array.split_at(map_area);
 
-                const CHUNK_SIZE: usize = 120;
-                let map_entity_size = usize::from(header[17]) * CHUNK_SIZE;
+                let map_entity_size = usize::from(header[17]) * CHUNK_BYTE;
                 let (map_entity, object_entity) = map_entity.split_at(map_entity_size);
-                let object_entity_size = usize::from(header[18]) * CHUNK_SIZE;
+                let object_entity_size = usize::from(header[18]) * CHUNK_BYTE;
                 let (object_entity, _) = object_entity.split_at(object_entity_size);
 
                 return Ok(Binary {

@@ -3,7 +3,7 @@ use crate::{error::Error, tiled};
 pub const CHUNK_ID: u16 = 0;
 
 pub struct Street {
-    pub position: tiled::Coord,
+    pub position: tiled::AbsCoord,
     // pub image: tiled::Image,
 }
 
@@ -11,7 +11,7 @@ impl TryFrom<&Vec<u16>> for Street {
     type Error = Error;
     fn try_from(chunk: &Vec<u16>) -> Result<Self, Self::Error> {
         Ok(Self {
-            position: tiled::Coord::try_from(&chunk[19..]).unwrap(),
+            position: tiled::AbsCoord::try_from(&chunk[19..]).unwrap(),
             // image: tiled::Image::Object(0, 0),
         })
     }
@@ -20,7 +20,7 @@ impl TryFrom<&Vec<u16>> for Street {
 impl Default for Street {
     fn default() -> Self {
         Self {
-            position: tiled::Coord::default(),
+            position: tiled::AbsCoord::default(),
             // image: tiled::Image::Object(u16::default(), u16::default()),
         }
     }

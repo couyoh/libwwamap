@@ -2,7 +2,7 @@ use log::{debug, warn};
 
 use super::Entity;
 use crate::{binary::Binary, error::Error};
-use std::{convert::TryFrom, ops::Index};
+use std::{collections::HashMap, convert::TryFrom, ops::Index};
 
 pub mod buy;
 pub mod door;
@@ -26,15 +26,19 @@ pub use normal::Normal;
 pub use object_type::ObjectType;
 
 pub struct Object {
-    type_array: Vec<Entity<ObjectType>>,
-    pub normal: Vec<Entity<Normal>>,
-    pub message: Vec<Entity<Message>>,
+    entities: HashMap<usize, Entity<ObjectType>>,
+}
+
+impl<'a> Object {
+    pub fn get(&'a self, id: usize) -> Option<&'a Entity<ObjectType>> {
+        self.entities.get(&id)
+    }
 }
 
 impl Index<usize> for Object {
     type Output = ObjectType;
     fn index(&self, id: usize) -> &Self::Output {
-        &self.type_array[id].entity
+        &self.entities[&(id)].entity
     }
 }
 
@@ -42,45 +46,26 @@ impl TryFrom<&Binary> for Object {
     type Error = Error;
     fn try_from(bin: &Binary) -> Result<Self, Self::Error> {
         const CHUNK_SIZE: usize = 60;
-        let entities = bin.object_entity.chunks_exact(CHUNK_SIZE);
+        let chunks = bin.object_entity.chunks_exact(CHUNK_SIZE);
         let object_entity_size = usize::from(bin.header[18]) * CHUNK_SIZE;
-        let mut type_array: Vec<Entity<ObjectType>> = Vec::with_capacity(object_entity_size);
-        let mut normal: Vec<Entity<Normal>> = Vec::with_capacity(object_entity_size);
-        let mut message: Vec<Entity<Message>> = Vec::with_capacity(object_entity_size);
-        for (id, entity) in entities.enumerate() {
-            debug!("{id}: {entity:?}");
-            let ty = ObjectType::try_from(entity);
-            if let Ok(t) = ty {
-                let id = id as u16;
-                match t {
-                    ObjectType::Normal => normal.push(Entity {
-                        id,
-                        entity: entity.try_into()?,
-                    }),
-                    ObjectType::Message => message.push(Entity {
-                        id,
-                        entity: entity.try_into()?,
-                    }),
-                    _ => unreachable!(),
-                };
-                type_array.push(Entity {
-                    id: id as u16,
-                    entity: t,
-                })
+        let mut entities = HashMap::with_capacity(object_entity_size);
+        for chunk in chunks {
+            let chunk: [u16; CHUNK_SIZE] = chunk[0..CHUNK_SIZE].try_into().unwrap();
+            let id = chunk[0] as usize;
+            debug!("{id}: {chunk:?}");
+            let ty = ObjectType::try_from(&chunk);
+            if let Ok(entity) = ty {
+                entities.insert(id, Entity { entity, raw: chunk });
             } else {
                 warn!("{id}: {:?}", ty.err());
             }
         }
-        Ok(Self {
-            type_array,
-            normal,
-            message,
-        })
+        Ok(Self { entities })
     }
 }
 
 impl std::fmt::Debug for Object {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{:?}", &self.type_array)
+        write!(f, "{:?}", &self.entities)
     }
 }
