@@ -6,6 +6,7 @@ pub enum Error {
     UnsupportedVersion { version: u8 },
     InvalidChecksum { except: u16, actual: u16 },
     IndexOutOfBounds,
+    NoStringID(u8),
     InvalidByte { byte: u16 },
     TooSmallLength { length: usize, least: usize },
 }
@@ -20,6 +21,9 @@ impl fmt::Display for Error {
             }
             Error::NoChunk => {
                 write!(f, "No chunk found.")
+            }
+            Error::NoStringID(id) => {
+                write!(f, "No string ID {id}.")
             }
             Error::InvalidByte { byte } => {
                 write!(f, "Invalid byte: {byte}")

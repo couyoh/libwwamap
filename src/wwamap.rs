@@ -13,7 +13,7 @@ pub struct WWAMap {
     pub object: Object,
 }
 
-impl TryFrom<Binary> for WWAMap {
+impl<'a> TryFrom<Binary> for WWAMap {
     type Error = Error;
 
     fn try_from(bin: Binary) -> Result<Self, Self::Error> {
@@ -22,10 +22,12 @@ impl TryFrom<Binary> for WWAMap {
             return Err(Error::UnsupportedVersion { version });
         }
 
+        let string_array = StringArray::try_from(&bin)?;
+
         Ok(Self {
             version,
             player: Player::parse(&bin),
-            string: StringArray::try_from(&bin)?,
+            string: string_array,
             // map: Map::try_from(bin)?,
             object: Object::try_from(&bin)?,
         })

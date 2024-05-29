@@ -1,7 +1,7 @@
 use log::{debug, warn};
 
 use super::Entity;
-use crate::{binary::Binary, error::Error};
+use crate::{binary::Binary, consts::CHUNK_WORD, error::Error, string::array::StringArray};
 use std::{collections::HashMap, convert::TryFrom, ops::Index};
 
 pub mod buy;
@@ -35,27 +35,34 @@ impl<'a> Object {
     }
 }
 
-impl Index<usize> for Object {
+impl<'a> Index<usize> for Object {
     type Output = ObjectType;
     fn index(&self, id: usize) -> &Self::Output {
         &self.entities[&(id)].entity
     }
 }
 
-impl TryFrom<&Binary> for Object {
+impl<'a> TryFrom<&Binary> for Object {
     type Error = Error;
     fn try_from(bin: &Binary) -> Result<Self, Self::Error> {
-        const CHUNK_SIZE: usize = 60;
-        let chunks = bin.object_entity.chunks_exact(CHUNK_SIZE);
-        let object_entity_size = usize::from(bin.header[18]) * CHUNK_SIZE;
+        let chunks = bin.object_entity.chunks_exact(CHUNK_WORD);
+        let object_entity_size = usize::from(bin.header[18]) * CHUNK_WORD;
         let mut entities = HashMap::with_capacity(object_entity_size);
         for chunk in chunks {
-            let chunk: [u16; CHUNK_SIZE] = chunk[0..CHUNK_SIZE].try_into().unwrap();
+            let chunk: [u16; CHUNK_WORD] = chunk[0..CHUNK_WORD].try_into().unwrap();
             let id = chunk[0] as usize;
             debug!("{id}: {chunk:?}");
-            let ty = ObjectType::try_from(&chunk);
+            let ty = ObjectType::try_from(chunk);
             if let Ok(entity) = ty {
-                entities.insert(id, Entity { entity, raw: chunk });
+                let str = StringArray::try_from(bin)?;
+                entities.insert(
+                    id,
+                    Entity {
+                        entity,
+                        chunk,
+                        str: str.message,
+                    },
+                );
             } else {
                 warn!("{id}: {:?}", ty.err());
             }
@@ -64,7 +71,7 @@ impl TryFrom<&Binary> for Object {
     }
 }
 
-impl std::fmt::Debug for Object {
+impl<'a> std::fmt::Debug for Object {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{:?}", &self.entities)
     }

@@ -1,5 +1,5 @@
 use super::{MoveTo, ObjectType};
-use crate::{entity::Entity, error::Error, tiled::Image};
+use crate::{entity::Entity, error::Error, image::Image};
 
 pub struct Normal {
     pub image: Image,
@@ -9,10 +9,10 @@ pub struct Normal {
 
 pub const CHUNK_ID: u16 = 0;
 
-impl TryFrom<&Entity<ObjectType>> for Normal {
+impl<'a> TryFrom<&Entity<ObjectType>> for Normal {
     type Error = Error;
     fn try_from(e: &Entity<ObjectType>) -> Result<Self, Self::Error> {
-        let chunk = &e.raw;
+        let chunk = &e.chunk;
         let image = chunk.try_into()?;
         let move_to = chunk.try_into()?;
         Ok(Self {

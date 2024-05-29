@@ -5,7 +5,7 @@ use core::ops::Index;
 pub struct StringArray {
     pub max_message: u16,
     extend_message: Vec<WWAString>,
-    message: Vec<WWAString>,
+    pub message: Vec<WWAString>,
     password: WWAString,
     title: WWAString,
     img_file: WWAString,

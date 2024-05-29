@@ -1,4 +1,6 @@
 use crate::{consts::CHUNK_WORD, error::Error};
+use core::fmt::{self, Debug, Formatter};
+use core::mem::discriminant;
 
 pub enum MoveTo {
     None,
@@ -7,14 +9,20 @@ pub enum MoveTo {
     Random,
 }
 
-impl PartialEq for MoveTo {
-    fn eq(&self, other: &Self) -> bool {
-        core::mem::discriminant(self) == core::mem::discriminant(other)
+impl Default for MoveTo {
+    fn default() -> Self {
+        Self::None
     }
 }
 
-impl std::fmt::Debug for MoveTo {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl PartialEq for MoveTo {
+    fn eq(&self, other: &Self) -> bool {
+        discriminant(self) == discriminant(other)
+    }
+}
+
+impl Debug for MoveTo {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self {
             Self::None => write!(f, "None"),
             Self::Player => write!(f, "Player"),

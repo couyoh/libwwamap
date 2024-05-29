@@ -1,47 +1,35 @@
-use crate::error::Error;
+use crate::string::WWAString;
 
+use self::dynamic_change::DynamicChange;
 use self::object::ObjectType;
+use self::sound::Sound;
+use self::status::Status;
+use self::wait_time::WaitTime;
 
+pub mod dynamic_change;
 pub mod map;
 pub mod object;
 pub mod player;
+pub mod sound;
+pub mod status;
+pub mod wait_time;
 
 pub const CHUNK_SIZE: usize = 60;
-pub struct Status {
-    pub energy: u16,
-    pub strength: u16,
-    pub defence: u16,
-    pub gold: u16,
-}
-
-impl TryFrom<&[u16]> for Status {
-    type Error = Error;
-    fn try_from(arr: &[u16]) -> Result<Self, Self::Error> {
-        let [a, b, c, d, ..] = arr else {
-            return Err(Error::IndexOutOfBounds);
-        };
-        Ok(Self {
-            energy: *a,
-            strength: *b,
-            defence: *c,
-            gold: *d,
-        })
-    }
-}
 
 pub struct Entity<T> {
     entity: T,
-    raw: [u16; CHUNK_SIZE],
+    pub(super) chunk: [u16; CHUNK_SIZE],
+    pub(super) str: Vec<WWAString>,
 }
 
-impl PartialEq<ObjectType> for &Entity<ObjectType> {
+impl<'a> PartialEq<ObjectType> for &Entity<ObjectType> {
     fn eq(&self, other: &ObjectType) -> bool {
         self.entity == *other
     }
 }
 
-impl<T: std::fmt::Debug> std::fmt::Debug for Entity<T> {
+impl<'a, T: std::fmt::Debug> std::fmt::Debug for Entity<T> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{:?}: {:?}", &self.entity, &self.raw)
+        write!(f, "{:?}: {:?}", &self.entity, &self.chunk)
     }
 }

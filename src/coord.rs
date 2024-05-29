@@ -1,4 +1,4 @@
-use crate::{consts::OBJECT_SIZE, entity::CHUNK_SIZE, error::Error};
+use crate::{consts::OBJECT_SIZE, error::Error};
 use core::fmt;
 
 pub struct AbsCoord {
@@ -47,32 +47,6 @@ impl PartialEq for AbsCoord {
 impl PartialEq for TileCoord {
     fn eq(&self, other: &Self) -> bool {
         self.x == other.x && self.y == other.y
-    }
-}
-
-#[derive(Debug)]
-pub struct Image {
-    pub frame_1: AbsCoord,
-    pub frame_2: AbsCoord,
-}
-
-impl Default for Image {
-    fn default() -> Self {
-        Self {
-            frame_1: Default::default(),
-            frame_2: Default::default(),
-        }
-    }
-}
-
-impl TryFrom<&[u16; CHUNK_SIZE]> for Image {
-    type Error = Error;
-
-    fn try_from(e: &[u16; CHUNK_SIZE]) -> Result<Self, Self::Error> {
-        Ok(Self {
-            frame_1: e[6..].try_into()?,
-            frame_2: e[8..].try_into()?,
-        })
     }
 }
 

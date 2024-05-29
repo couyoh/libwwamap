@@ -33,10 +33,10 @@ impl std::fmt::Debug for ObjectType {
     }
 }
 
-impl TryFrom<&[u16; CHUNK_WORD]> for ObjectType {
+impl<'a> TryFrom<[u16; CHUNK_WORD]> for ObjectType {
     type Error = Error;
-    fn try_from(chunk: &[u16; CHUNK_WORD]) -> Result<Self, Self::Error> {
-        let b = chunk[3];
+    fn try_from(c: [u16; CHUNK_WORD]) -> Result<Self, Self::Error> {
+        let b = c[3];
         match b {
             n if n == normal::CHUNK_ID => Ok(Self::Normal),
             n if n == message::CHUNK_ID => Ok(Self::Message),

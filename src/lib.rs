@@ -5,8 +5,9 @@ mod utils;
 pub mod binary;
 pub mod consts;
 pub mod ext;
+pub mod image;
 pub mod string;
-pub mod tiled;
+pub mod coord;
 pub mod wwamap;
 
 // #[cfg(target_family = "wasm")]

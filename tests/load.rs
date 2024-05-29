@@ -1,8 +1,9 @@
 use libwwamap::{
     binary::Binary,
+    coord::{AbsCoord, TileCoord},
     entity::object::{Message, MoveTo, Normal, ObjectType},
+    image::Image,
     string::array::Meta,
-    tiled::{AbsCoord, Image, TileCoord},
     wwamap::WWAMap,
 };
 use std::{fs, path::Path};
@@ -37,21 +38,25 @@ fn meta_check() {
     let part_62 = wwamap.object.get(62).unwrap();
     assert_eq!(part_62, ObjectType::Normal);
     let part_62_property: Normal = part_62.try_into().unwrap();
-    assert_eq!(part_62_property.image.frame_1, AbsCoord { x: 40, y: 0 });
-    assert_eq!(part_62_property.image.frame_2, AbsCoord { x: 0, y: 0 });
+    assert_eq!(
+        part_62_property.image,
+        Image(AbsCoord { x: 40, y: 0 }, AbsCoord { x: 0, y: 0 })
+    );
     assert_eq!(part_62_property.can_pass, true);
     assert_eq!(part_62_property.move_to, MoveTo::None);
     let part_1 = wwamap.object.get(1).unwrap();
     assert_eq!(part_1, ObjectType::Message);
     let part_1_property: Message = part_1.try_into().unwrap();
-    assert_eq!(part_1_property.image.frame_1, AbsCoord { x: 0, y: 360 });
     assert_eq!(
-        TileCoord::from(part_1_property.image.frame_1),
+        part_1_property.image,
+        Image(AbsCoord { x: 0, y: 360 }, AbsCoord { x: 40, y: 360 })
+    );
+    assert_eq!(
+        TileCoord::from(part_1_property.image.0),
         TileCoord { x: 0, y: 9 }
     );
-    assert_eq!(part_1_property.image.frame_2, AbsCoord { x: 40, y: 360 });
     assert_eq!(
-        TileCoord::from(part_1_property.image.frame_2),
+        TileCoord::from(part_1_property.image.1),
         TileCoord { x: 1, y: 9 }
     );
     assert_eq!(part_1_property.move_to, MoveTo::None);
