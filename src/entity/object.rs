@@ -21,6 +21,7 @@ pub mod status;
 pub mod url_gate;
 
 pub use message::Message;
+pub use monster::Monster;
 pub use move_to::MoveTo;
 pub use normal::Normal;
 pub use object_type::ObjectType;

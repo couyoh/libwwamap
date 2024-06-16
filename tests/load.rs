@@ -35,15 +35,15 @@ fn meta_check() {
     assert_eq!(wwamap.string[Meta::FullItem], "");
     assert_eq!(wwamap.string[Meta::SoundConfirm], "");
     assert_eq!(wwamap.object[0], ObjectType::Normal);
-    let part_62 = wwamap.object.get(62).unwrap();
-    assert_eq!(part_62, ObjectType::Normal);
-    let part_62_property: Normal = part_62.try_into().unwrap();
+    assert_eq!(wwamap.object[28], ObjectType::Status);
+    let part_42 = wwamap.object.get(42).unwrap();
+    let part_42_property: Message = part_42.try_into().unwrap();
+    assert_eq!(part_42, ObjectType::Door);
     assert_eq!(
-        part_62_property.image,
-        Image(AbsCoord { x: 40, y: 0 }, AbsCoord { x: 0, y: 0 })
+        part_42_property.image,
+        Image(AbsCoord { x: 0, y: 160 }, AbsCoord { x: 0, y: 0 })
     );
-    assert_eq!(part_62_property.can_pass, true);
-    assert_eq!(part_62_property.move_to, MoveTo::None);
+    assert_eq!(part_42_property.move_to, MoveTo::None);
     let part_1 = wwamap.object.get(1).unwrap();
     assert_eq!(part_1, ObjectType::Message);
     let part_1_property: Message = part_1.try_into().unwrap();

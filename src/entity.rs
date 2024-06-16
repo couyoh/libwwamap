@@ -1,6 +1,6 @@
 use crate::string::WWAString;
 
-use self::dynamic_change::DynamicChange;
+use self::dynamic_change::DynamicChangeArray;
 use self::object::ObjectType;
 use self::sound::Sound;
 use self::status::Status;

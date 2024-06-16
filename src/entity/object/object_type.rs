@@ -1,4 +1,4 @@
-use super::{message, normal};
+use super::{door, message, normal, status};
 use crate::{consts::CHUNK_WORD, error::Error};
 
 pub enum ObjectType {
@@ -23,11 +23,11 @@ impl std::fmt::Debug for ObjectType {
         match self {
             Self::Normal => write!(f, "Normal"),
             Self::Message => write!(f, "Message"),
-            Self::UrlGate => todo!(),
+            Self::UrlGate => write!(f, "UrlGate"),
             Self::Status => write!(f, "Status"),
-            Self::Item => todo!(),
-            Self::Door => todo!(),
-            Self::Monster => todo!(),
+            Self::Item => write!(f, "Item"),
+            Self::Door => write!(f, "Door"),
+            Self::Monster => write!(f, "Monster"),
             Self::BrokenObject => write!(f, "<Broken>"),
         }
     }
@@ -40,6 +40,8 @@ impl<'a> TryFrom<[u16; CHUNK_WORD]> for ObjectType {
         match b {
             n if n == normal::CHUNK_ID => Ok(Self::Normal),
             n if n == message::CHUNK_ID => Ok(Self::Message),
+            n if n == status::CHUNK_ID => Ok(Self::Status),
+            n if n == door::CHUNK_ID => Ok(Self::Door),
             _ => Err(Error::InvalidByte { byte: b }),
         }
     }
