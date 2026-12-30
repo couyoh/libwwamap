@@ -1,5 +1,9 @@
 target/
 pkg/
+node_modules/
+crates/wwamap-wasm/examples/maze/js/
 Cargo.lock
-tests/wwamk310/
+crates/wwamap/tests/wwamk294b/
+crates/wwamap/tests/wwamk310/
 .vscode/
+.claude/

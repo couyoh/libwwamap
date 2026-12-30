@@ -1,0 +1,12 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "wwamap-wasm",
+  "lang": "ja",
+  "readme": "none",
+  "disableSources": true,
+  "treatWarningsAsErrors": true,
+  "compilerOptions": {
+    "target": "esnext",
+    "lib": ["esnext", "dom"]
+  }
+}

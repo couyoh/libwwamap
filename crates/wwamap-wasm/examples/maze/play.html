@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja">
+    <head>
+        <meta charset="utf-8">
+        <title>迷路</title>
+        <link rel="stylesheet" href="../../node_modules/@wwawing/styles/output/wwa.css">
+        <style>
+            body { margin: 0; }
+        </style>
+    </head>
+    <body>
+        <div id="wwa-wrapper" class="wwa-size-box"
+            data-wwa-audio-dir="../../node_modules/@wwawing/assets/audio/"
+            data-wwa-urlgate-enable="false"></div>
+        <script>
+            const wrapper = document.getElementById("wwa-wrapper");
+            const map = window.frameElement?.dataset.map;
+            if (map) {
+                wrapper.dataset.wwaMapdata = map;
+                const script = document.createElement("script");
+                script.src = "../../node_modules/@wwawing/engine/lib/wwa.js";
+                document.head.append(script);
+            } else {
+                wrapper.textContent = "index.html から開いてください";
+            }
+        </script>
+    </body>
+</html>

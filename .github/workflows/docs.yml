@@ -1,0 +1,76 @@
+name: Docs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: pages
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build the WASM version
+        uses: ./.github/actions/build-wasm
+
+      - name: Check the type definitions
+        run: |
+          npx --yes -p typescript@6.0 tsc --noEmit --strict --target esnext \
+            --module nodenext crates/wwamap-wasm/types/test.ts
+
+      - name: Generate HTML for the Rust version
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: |
+          cargo doc -p wwamap -p wwamap-types --lib --no-deps
+          mkdir -p target/site
+          cp -r target/doc target/site/rust
+          rm -f target/site/rust/.lock
+
+      # TypeDocはTypeScript 7に対応していない
+      - name: Generate HTML for the WASM version
+        run: |
+          npx --yes -p typedoc@0.28.20 -p typescript@6.0 typedoc \
+            --options crates/wwamap-wasm/typedoc.json \
+            --out target/site/js crates/wwamap-wasm/pkg/wwamap_wasm.d.ts
+
+      - name: Add the example
+        working-directory: crates/wwamap-wasm
+        run: |
+          npm ci
+          npm run build -w examples/maze
+          modules=node_modules/@wwawing
+          cp -r --parents pkg examples/maze/*.html examples/maze/js \
+            "$modules"/{engine,styles,assets}/LICENSE \
+            "$modules"/engine/lib/wwa.js \
+            "$modules"/styles/output/wwa.css \
+            "$modules"/assets/images/mapcg.gif \
+            "$modules"/assets/audio \
+            ../../target/site/
+
+      - name: Add the index page
+        run: cp docs/index.html LICENSE COPYING target/site/
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: target/site
+
+  deploy:
+    needs: build
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

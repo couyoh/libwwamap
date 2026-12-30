@@ -1,0 +1,18 @@
+{
+  "name": "wwamap-wasm",
+  "version": "0.1.0",
+  "description": "WASM bindings for libwwamap",
+  "license": "LGPL-3.0-or-later",
+  "type": "module",
+  "main": "pkg/wwamap_wasm.js",
+  "types": "pkg/wwamap_wasm.d.ts",
+  "files": [
+    "pkg"
+  ],
+  "workspaces": [
+    "examples/*"
+  ],
+  "scripts": {
+    "build": "wasm-pack build --target web --no-pack --no-gitignore"
+  }
+}

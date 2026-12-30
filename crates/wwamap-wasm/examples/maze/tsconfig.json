@@ -1,0 +1,16 @@
+{
+    "compilerOptions": {
+        "target": "es2023",
+        "lib": ["es2023", "esnext.disposable", "dom", "dom.iterable"],
+        "types": [],
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        "rootDir": "src",
+        "outDir": "js",
+        "strict": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "noEmitOnError": true
+    },
+    "include": ["src"]
+}

@@ -1,0 +1,64 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      # 次のテストは標準マップを使用するため、GitHub Actionsでは実行できない。
+      # cargo test --workspaceで確認する
+      - name: Test
+        run: |
+          needs_maps=(
+            shipped_maps_have_no_errors
+            message_index_refers_to_the_part_text
+            recompresses_shipped_maps_identically
+            reads_known_file
+            rejects_invalid_edits
+            edits_survive_roundtrip
+            roundtrips_every_fixture
+            fixture_attributes_are_sane
+            reads_known_attributes
+            resize_keeps_coordinates
+            reads_known_v29_file
+            v29_fixtures_convert_cleanly
+            damaged_files
+          )
+          skip=("${needs_maps[@]/#/--skip=}")
+          cargo test --workspace -- "${skip[@]}"
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check formatting
+        run: cargo fmt --all --check
+
+      - name: clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: clippy (WASM version)
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo clippy -p wwamap-wasm --target wasm32-unknown-unknown -- -D warnings
+
+      - name: no_std
+        run: |
+          rustup target add thumbv7em-none-eabihf
+          cargo check -p wwamap -p wwamap-types --target thumbv7em-none-eabihf
+
+      - name: Doc comment
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc -p wwamap -p wwamap-types --lib --no-deps --all-features

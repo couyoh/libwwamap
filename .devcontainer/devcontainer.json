@@ -1,0 +1,16 @@
+{
+    "name": "libwwamap",
+    "image": "mcr.microsoft.com/devcontainers/rust:latest",
+    "features": {
+        "ghcr.io/devcontainers/features/node:2": {},
+        "ghcr.io/anthropics/devcontainer-features/claude-code:1.0.5": {},
+    },
+    "containerEnv": {
+        "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+    },
+    "mounts": [
+        "source=${localWorkspaceFolder}/.claude,target=/home/vscode/.claude,type=bind"
+    ],
+    "postCreateCommand": "cargo install wasm-pack --version 0.15.2 --locked",
+    "containerUser": "vscode",
+}

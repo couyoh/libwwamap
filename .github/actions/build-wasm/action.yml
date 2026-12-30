@@ -1,0 +1,14 @@
+name: Build WASM
+description: Build the WASM version and output it to crates/wwamap-wasm/pkg/
+
+runs:
+  using: composite
+  steps:
+    - name: Install wasm-pack
+      shell: bash
+      run: cargo install wasm-pack --version 0.15.2 --locked
+
+    - name: Build
+      shell: bash
+      working-directory: crates/wwamap-wasm
+      run: npm run build

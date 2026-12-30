@@ -1,0 +1,19 @@
+[package]
+name = "wwamap-wasm"
+version = "0.1.0"
+edition = "2021"
+license = "LGPL-3.0-or-later"
+description = "WASM bindings for libwwamap"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wwamap = { path = "../wwamap" }
+wwamap-types = { path = "../wwamap-types", features = ["tsify"] }
+wasm-bindgen = "0.2"
+js-sys = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde-wasm-bindgen = "0.6"
+tsify = { version = "0.5.8", default-features = false, features = ["js"] }
+console_error_panic_hook = "0.1.6"

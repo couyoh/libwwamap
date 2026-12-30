@@ -1,0 +1,56 @@
+# ビルド後のファイルをsubmoduleで使用できるように、wasm-distブランチに配置する
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  wasm:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check that the tag matches the version
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 |
+            jq -r '.packages[] | select(.name == "wwamap-wasm").version')
+          npm_version=$(jq -r .version crates/wwamap-wasm/package.json)
+          if [ "$TAG" != "v$version" ] || [ "$TAG" != "v$npm_version" ]; then
+            echo "::error::Tag $TAG does not match Cargo.toml ($version) or package.json ($npm_version)"
+            exit 1
+          fi
+
+      - name: Build
+        uses: ./.github/actions/build-wasm
+
+      - name: Add the licenses
+        run: cp LICENSE COPYING crates/wwamap-wasm/pkg/
+
+      - uses: actions/checkout@v6
+        with:
+          ref: wasm-dist
+          path: dist
+
+      - name: Commit to the wasm-dist branch
+        working-directory: dist
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 不要になったファイルを残さないよう、前回の内容を消してからコピーする
+          git rm -rq .
+          cp -r ../crates/wwamap-wasm/pkg/. .
+          git add -A
+          git commit --allow-empty -m "wwamap-wasm $TAG" -m "Built from: $GITHUB_SHA"
+          git push

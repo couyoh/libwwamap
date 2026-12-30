@@ -1,0 +1,19 @@
+{
+  "name": "wwamap-wasm-example-maze",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "start": "npm run build && python3 -m http.server -d ../.."
+  },
+  "dependencies": {
+    "@wwawing/assets": "3.12.34",
+    "@wwawing/engine": "3.12.34",
+    "@wwawing/styles": "3.12.34",
+    "wwamap-wasm": "file:../.."
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}
