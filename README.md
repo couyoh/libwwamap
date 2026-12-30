@@ -6,6 +6,7 @@ WWA（World Wide Adventure）マップデータ（`.dat`）の読み込みや編
 ## 使用例
 
 - [迷路を自動生成するWWA](https://couyoh.github.io/libwwamap/examples/maze/) ([ソースコード](crates/wwamap-wasm/examples/maze/))
+- [WWAEditor](https://couyoh.github.io/WWAEditor/) ([ソースコード](https://github.com/couyoh/WWAEditor))
 
 ## JavaScript / TypeScript
 
