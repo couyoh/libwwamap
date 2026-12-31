@@ -68,7 +68,7 @@ fn finds_each_problem() {
         ),
         (
             object(ObjectKind::Item, |p| p.set_number(13)),
-            "error: object part 1 uses item box slot 13, but there are only 12, so it can't be picked up",
+            "error: object part 1 uses item box slot 13, but there are only 12",
         ),
         (
             object(ObjectKind::Normal, |p| p.set_image(Point::new(400, 0))),

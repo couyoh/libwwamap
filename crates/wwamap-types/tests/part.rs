@@ -101,7 +101,11 @@ fn new_parts_must_be_distinguishable_from_empty_slots() {
             "a new part needs a kind",
             "種類が必要",
         ),
-        (r#"{"id":5,"kind":"Normal"}"#, "empty slot", "空の枠"),
+        (
+            r#"{"id":5,"kind":"Normal"}"#,
+            "empty slot",
+            "未定義のパーツ",
+        ),
     ] {
         let error = define_part(&mut doc, PartLayer::Object, &part(json)).unwrap_err();
         assert!(error.to_string().contains(expected), "{error}");

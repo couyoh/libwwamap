@@ -241,11 +241,11 @@ impl Problem {
             ),
             Self::BadItemSlot { place, slot } => language.pick(
                 format!(
-                    "{} uses item box slot {slot}, but there are only {ITEM_SLOTS}, so it can't be picked up",
+                    "{} uses item box slot {slot}, but there are only {ITEM_SLOTS}",
                     name(place)
                 ),
                 format!(
-                    "{}のアイテムボックスへの格納位置{slot}番はないため、入手できません（枠は{ITEM_SLOTS}個）",
+                    "{}が指定するアイテムボックスへの格納位置{slot}番は存在しません（{ITEM_SLOTS}番まで）",
                     name(place)
                 ),
             ),

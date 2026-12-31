@@ -156,14 +156,13 @@ impl EditError {
             Self::ReservedPartId => language
                 .pick(
                     "id 0 is reserved for \"nothing\"",
-                    "パーツ番号0は「何もない」ことを表すため、定義できません",
+                    "パーツ番号0は定義できません",
                 )
                 .into(),
             Self::EmptyPart => language
                 .pick(
-                    "without any attributes this is an empty slot, not a part; \
-                     set an image other than (0, 0)",
-                    "このままでは空の枠とみなされます。(0, 0)以外の画像を選んでください",
+                    "every field still has its default value, so this is an empty slot, not a part",
+                    "すべての項目が初期値なため、未定義のパーツとみなされます",
                 )
                 .into(),
             Self::NoSuchMessage { index, count } => language.pick(
@@ -176,7 +175,7 @@ impl EditError {
             ),
             Self::NoSuchSlot { index, count } => language.pick(
                 format!("no slot {index} (there are {count})"),
-                format!("枠{index}番はありません（全部で{count}個）"),
+                format!("{index}番はありません（全部で{count}個）"),
             ),
             Self::NotApplicable => language
                 .pick(
