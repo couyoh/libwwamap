@@ -9,6 +9,7 @@ description = "Types for exchanging WWA map data with other languages and format
 [features]
 # TypeScriptの型定義。stdが必要である
 tsify = ["dep:tsify", "dep:wasm-bindgen"]
+schemars = ["dep:schemars"]
 
 # no_stdのため、tsify以外の`std`を無効にする
 [dependencies]
@@ -17,6 +18,7 @@ serde = { version = "1", default-features = false, features = ["alloc", "derive"
 tsify = { version = "0.5.8", default-features = false, features = ["js"], optional = true }
 # tsifyの生成するコードから参照される
 wasm-bindgen = { version = "0.2.104", optional = true }
+schemars = { version = "1.2.3", default-features = false, features = ["derive"], optional = true }
 
 [dev-dependencies]
 serde_json = "1"

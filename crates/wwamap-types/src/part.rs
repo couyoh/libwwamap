@@ -40,6 +40,7 @@ pub enum PartLayer {
 /// `{"type": "relative", "value": -1}`は相対座標（最大100マス）、`{"type": "player"}`は
 /// プレーヤーの位置を表す
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 #[cfg_attr(feature = "tsify", derive(tsify::Tsify))]
 #[serde(tag = "type", content = "value", rename_all = "camelCase")]
 pub enum CoordData {
@@ -70,6 +71,7 @@ impl From<CoordData> for Coord {
 
 /// LocalGateのジャンプ先。相対座標の基準はプレーヤーの位置である。`player`は指定できない
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 #[cfg_attr(feature = "tsify", derive(tsify::Tsify))]
 #[serde(deny_unknown_fields)]
 pub struct JumpData {
@@ -84,6 +86,7 @@ deserialize_object!(JumpData {
 
 /// 出現パーツ。相対座標の基準は、出現させる側のパーツがあるマスである
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 #[cfg_attr(feature = "tsify", derive(tsify::Tsify))]
 #[serde(deny_unknown_fields)]
 pub struct AppearanceData {
@@ -126,6 +129,7 @@ impl From<AppearanceData> for Appearance {
 
 /// パーツの属性データのうち、専用のフィールドがない値。`word`は2バイト単位のオフセットを表す
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 #[cfg_attr(feature = "tsify", derive(tsify::Tsify))]
 #[serde(deny_unknown_fields)]
 pub struct ExtraWord {
@@ -140,6 +144,7 @@ deserialize_object!(ExtraWord {
 
 /// パーツの属性。パーツの定義と変更に使う。省略したフィールドは変更しない
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 #[cfg_attr(feature = "tsify", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase", deny_unknown_fields, default)]
 pub struct PartData {

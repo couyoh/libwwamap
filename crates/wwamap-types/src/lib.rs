@@ -127,6 +127,7 @@ impl From<EditError> for Error {
 /// マップ上の座標か、画像ファイル内でのパーツの画像の位置。`x`は列、`y`は行を表し、
 /// どちらも0から数える。単位はピクセルではなくマス
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 #[cfg_attr(feature = "tsify", derive(tsify::Tsify))]
 #[serde(deny_unknown_fields)]
 pub struct PointData {
@@ -150,6 +151,7 @@ impl From<PointData> for Point {
 
 /// プレーヤーの初期状態。位置の単位はマスである
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 #[cfg_attr(feature = "tsify", derive(tsify::Tsify))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PlayerData {

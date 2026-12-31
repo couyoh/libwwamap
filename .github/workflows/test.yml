@@ -62,7 +62,8 @@ jobs:
       - name: no_std
         run: |
           rustup target add thumbv7em-none-eabihf
-          cargo check -p wwamap -p wwamap-types --target thumbv7em-none-eabihf
+          cargo check -p wwamap -p wwamap-types --target thumbv7em-none-eabihf \
+            --features wwamap-types/schemars
 
       - name: Doc comment
         env:
