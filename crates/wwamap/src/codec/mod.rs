@@ -29,7 +29,7 @@ use alloc::vec::Vec;
 
 /// 先頭のチェックサムを含むヘッダーの長さ（u16単位）
 pub const HEADER_WORDS: usize = 45;
-/// パーツ1つ分の属性の長さ（u16単位）
+/// パーツ1つ分の属性データの長さ（u16単位）
 pub const CHUNK_WORDS: usize = 60;
 
 /// 現在のバージョン
@@ -37,7 +37,7 @@ pub(crate) const CURRENT_VERSION: u8 = 31;
 /// 一つ前のバージョン
 const LEGACY_VERSION: u8 = 29;
 
-/// パーツ1つ分の属性。ワードの構成は[`crate::ObjectPart`]を参照
+/// パーツ1つ分の属性データ。構成は[`crate::ObjectPart`]を参照
 pub type ChunkWords = [u16; CHUNK_WORDS];
 
 /// マップファイルの構造

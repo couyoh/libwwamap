@@ -9,11 +9,11 @@ use wwamap::{
     ObjectPart, Point, Stat, APPEAR_SLOTS, CELL_PX, RANDOM_SLOTS,
 };
 
-// パーツのワードの番号。意味はwwamapの`ObjectPart`の説明にある表と同じ
+// 属性データのオフセット（2バイト単位）。意味はwwamapの`ObjectPart`の説明にある表と同じ
 const W_MODE: usize = 4;
-/// 生命力から始まる、種類によって意味が変わるワードの先頭
+/// 生命力から始まる、種類によって意味が変わる範囲の先頭
 const W_STATS: usize = 10;
-/// 出現パーツの枠の先頭
+/// 出現パーツの先頭
 const W_APPEAR: usize = 20;
 
 /// 画像ファイルに横に並ぶ画像の数
@@ -22,7 +22,7 @@ const SHEET_COLUMNS: u16 = 10;
 /// 既知のすべての種類の番号より大きい値
 const KIND_CODE_LIMIT: u16 = 32;
 
-/// パーツの種類によって意味が変わるワード
+/// パーツの種類によって意味が変わる値のオフセット
 fn kind_words() -> impl Iterator<Item = usize> {
     core::iter::once(W_MODE).chain(W_STATS..W_APPEAR)
 }
@@ -124,7 +124,7 @@ impl From<AppearanceData> for Appearance {
     }
 }
 
-/// ファイル形式の16ビットのワードのうち、専用のフィールドがないものの値
+/// パーツの属性データのうち、専用のフィールドがない値。`word`は2バイト単位のオフセットを表す
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "tsify", derive(tsify::Tsify))]
 #[serde(deny_unknown_fields)]
@@ -178,7 +178,7 @@ pub struct PartData {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub item: Option<u16>,
     /// MessageとStreet: 待ち時間（0.1秒単位）。Item: アイテムボックスへの格納位置
-    /// （1〜12）。0は最初の空き枠を表す。Door: 通行区分。1の場合は鍵がなくても通り抜けられる
+    /// （1〜12）。0は最初の空きを表す。Door: 通行区分。1の場合は鍵がなくても通り抜けられる
     #[serde(skip_serializing_if = "Option::is_none")]
     pub number: Option<u16>,
     /// サウンド番号。`<number>.au`を再生する。0は効果音なし、99は背景音楽の停止を表す
@@ -187,7 +187,7 @@ pub struct PartData {
     /// LocalGate専用
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jump: Option<JumpData>,
-    /// 出現パーツ。最大10個で、残りの枠は消去される。Selectでは、最初の5個を
+    /// 出現パーツ。最大10個で、残りは消去される。Selectでは、最初の5個を
     /// 「はい」、最後の5個を「いいえ」のときに適用する
     #[serde(skip_serializing_if = "Option::is_none")]
     pub appearances: Option<Vec<AppearanceData>>,
@@ -223,7 +223,7 @@ pub struct PartData {
     /// 途中で出現したときに、このうち1つに置き換わる。0は何も置かないことを表す
     #[serde(skip_serializing_if = "Option::is_none")]
     pub random_parts: Option<Vec<u16>>,
-    /// 上のフィールドで表せないワードの値。通常は使わない
+    /// 上のフィールドで表せない、属性データの値。通常は使わない
     #[serde(skip_serializing_if = "Option::is_none")]
     pub extra_words: Option<Vec<ExtraWord>>,
 }
@@ -453,7 +453,7 @@ fn read_object(p: &ObjectPart, d: &mut PartData) {
     use ObjectKind::{LocalGate, Random};
     d.mode = Some(p.mode());
     if p.kind() == Random {
-        // ランダム選択の候補が、これらのフィールドのワードをすべて使う
+        // ランダム選択の候補が、これらのフィールドのオフセットをすべて使う
         (d.item, d.number, d.sound) = (None, None, None);
         d.random_parts = Some(p.random_parts().to_vec());
         return;

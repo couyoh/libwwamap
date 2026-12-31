@@ -180,7 +180,7 @@ pub struct StringTable {
 }
 
 impl StringTable {
-    /// すべて空の文字列。予約されたメッセージの枠も用意する
+    /// すべて空の文字列。予約されたメッセージも用意する
     pub(crate) fn new() -> Self {
         let empty = WwaText::default;
         Self {
@@ -345,8 +345,8 @@ impl StringTable {
         Ok((self.messages.len() - 1) as u16)
     }
 
-    /// 予約された枠が足りない場合に、空のメッセージで補う。末尾の空のメッセージを省略した
-    /// ファイルでは、メッセージの数が予約された枠の数より少ないことがある
+    /// 予約されたメッセージが足りない場合に、空のメッセージで補う。末尾の空のメッセージを
+    /// 省略したファイルでは、メッセージの数が予約された数より少ないことがある
     fn fill_reserved(&mut self) {
         if self.messages.len() < RESERVED_MESSAGES {
             self.messages

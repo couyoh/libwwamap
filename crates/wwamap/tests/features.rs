@@ -18,7 +18,7 @@ fn signed_stats_use_the_original_encoding() {
     let mut p = ObjectPart::new(ObjectKind::Status);
     for (value, word) in [(0, 0), (30000, 30000), (-1, 30001), (-30000, 60000)] {
         p.set_signed_stat(Stat::Gold, value).unwrap();
-        assert_eq!(p.words()[13], word); // ワード13: 所持金
+        assert_eq!(p.words()[13], word); // 所持金
         assert_eq!(p.signed_stat(Stat::Gold), Some(value));
     }
     assert!(p.set_signed_stat(Stat::Gold, -30001).is_err());
@@ -26,7 +26,7 @@ fn signed_stats_use_the_original_encoding() {
 
     let mut sell = ObjectPart::new(ObjectKind::Sell);
     sell.set_signed_stat(Stat::Energy, -5).unwrap();
-    assert_eq!(sell.words()[10], 30005); // ワード10: 生命力
+    assert_eq!(sell.words()[10], 30005); // 生命力
     assert_eq!(
         sell.set_signed_stat(Stat::Strength, 1),
         Err(EditError::NotApplicable)
@@ -63,7 +63,7 @@ fn coords_use_the_original_encoding() {
     assert_eq!(Coord::from_word(u16::MAX), Coord::Relative(55535));
 }
 
-/// ジャンプ先と出現パーツが正しいワードに保存され、不正な値がエラーになることを確認する
+/// ジャンプ先と出現パーツが正しいオフセットに保存され、不正な値がエラーになることを確認する
 #[test]
 fn jump_and_appearance_slots() {
     let mut gate = MapPart::new(MapKind::LocalGate);
@@ -90,7 +90,7 @@ fn jump_and_appearance_slots() {
         p.set_appearance(i, a).unwrap();
         assert_eq!(p.appearance(i), Some(a));
     }
-    // 最後の枠。パーツ番号、x、y、レイヤー
+    // 最後の出現パーツ。パーツ番号、x、y、レイヤー
     assert_eq!(&p.words()[56..60], &[10, 9000, 10009, 1]);
     p.set_appearance(9, Appearance::EMPTY).unwrap();
     assert_eq!(&p.words()[56..60], &[0; 4]);
@@ -112,7 +112,7 @@ fn random_and_movement() {
     let mut m = ObjectPart::new(ObjectKind::Monster);
     assert_eq!(m.set_random_parts(ids), Err(EditError::NotApplicable));
     m.set_movement(Movement::Wander);
-    assert_eq!(m.words()[16], 3); // ワード16: 動作属性
+    assert_eq!(m.words()[16], 3); // 動作属性
     m.set_movement(Movement::Unknown(9));
     assert_eq!(m.movement(), Movement::Unknown(9));
 }

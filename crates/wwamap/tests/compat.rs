@@ -15,20 +15,20 @@ fn reload(doc: &MapDocument) -> MapDocument {
 /// メッセージが`count`個だけのファイルからマップを作る
 fn with_message_count(count: u16) -> MapDocument {
     let mut raw = decode(&MapDocument::new().to_bytes(), &DecodeOptions::default()).unwrap();
-    // ワード24: メッセージの個数
+    // ヘッダーにあるメッセージの個数
     let removed = usize::from(raw.header[24] - count);
     raw.header[24] = count;
     raw.strings.drain(..removed); // どれも空なので、NULを1つずつ取り除く
     MapDocument::parse(&encode(&raw)).unwrap()
 }
 
-/// パーツのメッセージ番号が正しいメッセージを指し、番号の変更が他のワードに影響しないことを
+/// パーツのメッセージ番号が正しいメッセージを指し、番号の変更が他のフィールドに影響しないことを
 /// 確認する
 #[test]
 fn message_index_refers_to_the_part_text() {
     let doc = fixture("caves01.dat");
     let part = doc.object_parts().get(1).unwrap();
-    assert_eq!(part.words()[5], 12); // ワード5: メッセージ番号
+    assert_eq!(part.words()[5], 12); // メッセージ番号
     assert_eq!(part.message_index(), 12);
     let text = doc.strings().message(12).unwrap().to_string();
     assert!(text.starts_with("ここは、ダンジョン探索ＲＰＧ"), "{text}");
@@ -118,7 +118,7 @@ fn inserted_parts_record_their_id() {
     // パーツを複製しても、番号は複製してはならない
     let copy = parts.get(5).unwrap().clone();
     parts.put(7, copy).unwrap();
-    // ワード0: パーツ自身の番号
+    // パーツ自身の番号
     let ids: Vec<u16> = parts.iter().map(|(_, p)| p.words()[0]).collect();
     assert_eq!(ids, [0, 1, 0, 0, 0, 5, 0, 7]);
 

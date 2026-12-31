@@ -129,13 +129,13 @@ fn edits_survive_roundtrip() {
     let part2 = doc2.object_parts().get(42).unwrap();
     assert_eq!(part2.image(), Point::new(80, 200));
     assert_eq!(part2.message_index(), msg_index);
-    // 番号は位置で決まるため、削除した枠は残り、内容だけが0になる
+    // 削除してもエントリは残り、属性データだけが0になる
     assert_eq!(
         doc2.object_parts().get(51).unwrap().words(),
         &[0u16; CHUNK_WORDS]
     );
 
-    // 新しい枠に作ったパーツを、保存と読み込みを含めて正しく扱える
+    // 新しいエントリに作ったパーツを、保存と読み込みを含めて正しく扱える
     let mut new_part = wwamap::ObjectPart::new(ObjectKind::Message);
     new_part.set_image(Point::new(40, 0));
     new_part.set_message_index(msg_index);

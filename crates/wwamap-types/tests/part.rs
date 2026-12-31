@@ -32,7 +32,7 @@ fn parts_survive_json() {
             }
         }
         let mut part = ObjectPart::from_words(words);
-        // ワード17はジャンプ先とランダム選択の候補、18は候補だけに使われる
+        // オフセット17はジャンプ先とランダム選択の候補、18は候補だけに使われる
         if part.kind() != ObjectKind::Random {
             part.words_mut()[18] = 0;
         }
@@ -85,7 +85,7 @@ fn define_part_manages_ids_and_messages() {
     assert_eq!(index(&doc, 1), 0);
 }
 
-/// 空の枠と区別できないパーツや、種類のない新しいパーツを定義できないことを確認する
+/// 空のエントリと区別できないパーツや、種類のない新しいパーツを定義できないことを確認する
 #[test]
 fn new_parts_must_be_distinguishable_from_empty_slots() {
     let mut doc = MapDocument::new();
@@ -114,7 +114,7 @@ fn new_parts_must_be_distinguishable_from_empty_slots() {
     }
     let good = part(r#"{"id":5,"kind":"Normal","image":{"x":1,"y":0}}"#);
     assert_eq!(define_part(&mut doc, PartLayer::Object, &good), Ok(5));
-    // 5番までの枠ができるが、間の枠は未定義のままになる
+    // 5番までのエントリができるが、間のエントリは未定義のままになる
     let parts = doc.object_parts();
     assert_eq!(parts.defined_ids().collect::<Vec<_>>(), [5]);
     assert!(parts.len() > 5 && !parts.is_defined(3) && !parts.is_defined(0));
@@ -143,7 +143,7 @@ fn bad_parts_change_nothing() {
     let mut doc = MapDocument::new();
     let base = part(r#"{"kind":"Status","image":{"x":1,"y":0},"energy":-5}"#);
     define_part(&mut doc, PartLayer::Object, &base).unwrap();
-    assert_eq!(doc.object_parts().get(1).unwrap().words()[10], 30005); // ワード10: 生命力
+    assert_eq!(doc.object_parts().get(1).unwrap().words()[10], 30005); // 生命力
     let before = doc.clone();
     for (layer, bad, expected) in [
         (PartLayer::Object, r#"{"id":1,"kind":"Boss"}"#, "Boss"),
@@ -231,6 +231,6 @@ fn changing_the_kind_resets_kind_dependent_fields() {
     p.apply(&part(r#"{"energy":60000,"sound":5,"movement":3}"#))
         .unwrap();
     p.apply(&part(r#"{"kind":"Status","gold":3}"#)).unwrap();
-    // ワード10〜19: ステータスからサウンド番号
+    // ステータスからサウンド番号
     assert_eq!(p.words()[10..20], [0, 0, 0, 3, 0, 0, 0, 0, 0, 0]);
 }

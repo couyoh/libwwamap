@@ -1,9 +1,9 @@
 //! [`Layer`](crate::Layer)の各マスから番号で参照されるパーツ
 //!
-//! ファイルでは、種類、画像、生命力などのパーツの属性を、1つにつき60ワード（1ワードは
-//! 2バイト）で表す。ワードの構成は[`ObjectPart`]を参照
+//! ファイルでは、種類、画像、生命力などのパーツの属性を、パーツごとに120バイトの
+//! 属性データで表す。属性データの構成は[`ObjectPart`]を参照
 //!
-//! このクレートが対応しているワードは、専用のメソッドで編集できる。それ以外のワードは、
+//! このクレートが対応しているフィールドは、専用のメソッドで編集できる。それ以外のフィールドは、
 //! [`words`](ObjectPart::words)と[`words_mut`](ObjectPart::words_mut)で直接操作できる
 
 use crate::codec::{ChunkWords, CHUNK_WORDS};
@@ -32,7 +32,7 @@ pub(crate) const APPEAR_WORDS: usize = 4;
 
 /// 1つのテーブルのパーツ数の上限（番号は0〜3999）
 pub const MAX_PARTS: usize = 4000;
-/// 各パーツにある[`Appearance`]の枠の数
+/// 1つのパーツに設定できる[`Appearance`]の数
 pub const APPEAR_SLOTS: usize = 10;
 /// ランダム選択（[`Random`](ObjectKind::Random)）の候補の数
 pub const RANDOM_SLOTS: usize = 10;
@@ -144,7 +144,7 @@ pub struct Appearance {
 }
 
 impl Appearance {
-    /// 使っていない枠
+    /// 未使用を表す値
     pub const EMPTY: Self = Self {
         part: 0,
         x: Coord::Absolute(0),
@@ -323,7 +323,7 @@ macro_rules! part_type {
                 Self { words }
             }
 
-            /// 60ワードの属性からパーツを作成する。ワードの構成は[`ObjectPart`]を参照
+            /// 属性データからパーツを作成する。属性データの構成は[`ObjectPart`]を参照
             pub fn from_words(words: ChunkWords) -> Self {
                 Self { words }
             }
@@ -417,7 +417,7 @@ macro_rules! part_type {
                 Ok(())
             }
 
-            /// `index`番目の出現パーツの枠。範囲外の場合は`None`を返す。
+            /// `index`番目の出現パーツ。範囲外の場合は`None`を返す。
             /// 二者択一（`Select`）の物体では、0〜4が「はい」、5〜9が「いいえ」を
             /// 選んだときに使われる
             pub fn appearance(&self, index: usize) -> Option<Appearance> {
@@ -433,7 +433,7 @@ macro_rules! part_type {
                 })
             }
 
-            /// `index`番目の出現パーツの枠を設定する。[`Appearance::EMPTY`]を指定すると
+            /// `index`番目の出現パーツを設定する。[`Appearance::EMPTY`]を指定すると
             /// 未使用に戻る
             pub fn set_appearance(
                 &mut self,
@@ -466,14 +466,14 @@ macro_rules! part_type {
 part_type!(
     /// 物体パーツの属性
     ///
-    /// 種類、画像、生命力などを、ファイルと同じ60ワード（1ワードは2バイト）のまま
-    /// 保持する。[`words`](Self::words)と[`words_mut`](Self::words_mut)で直接操作できる
+    /// パーツの属性は、マップデータ上では120バイトの属性データとして保持される。2バイトの値が
+    /// 60個並んだもので、[`words`](Self::words)と[`words_mut`](Self::words_mut)で直接操作できる。
     ///
-    /// ワードの構成:
+    /// それぞれのフィールドの意味は次のとおり。オフセットは2バイト単位で、`words`の添字と一致する。
     ///
-    /// | ワード | 意味 |
-    /// |--------|------|
-    /// | 0      | パーツ自身の番号。未使用なら0 |
+    /// | オフセット | 意味 |
+    /// |------------|------|
+    /// | 0      | パーツ番号（[`PartTable`]での順番）の控え。未定義の場合は0（下記を参照） |
     /// | 1,2    | 6〜9から求めた画像番号（未使用） |
     /// | 3      | パーツの種類 |
     /// | 4      | モード（通行区分、扉の種類、使用属性。物体のみ） |
@@ -488,15 +488,18 @@ part_type!(
     /// | 16,17  | ジャンプ先のx, y（ジャンプゲート） |
     /// | 19     | サウンド番号 |
     /// | 10-19  | 選択するパーツの物体番号（ランダム選択） |
-    /// | 20-59  | 出現パーツの枠10個。それぞれパーツ番号、x、y、レイヤー |
+    /// | 20-59  | 出現パーツ10個。それぞれパーツ番号、x、y、レイヤー |
     ///
-    /// 複数の意味を持つワードでは、どの意味になるかがパーツの種類で決まる。各メソッドは、
-    /// 説明に書かれている場合を除き、種類を検査しない
+    /// 複数の意味を持つフィールドは、パーツの種類で意味が決まる。各メソッドは、
+    /// 説明に書かれている場合を除き、種類を検査しない。
+    ///
+    /// パーツ番号のフィールドには、パーツがある場合のみ番号が入り、そうでない場合は0が入る。
+    /// パーツを削除するとパーツ番号も0になるが、そうでないマップデータもある。
     ObjectPart,
     ObjectKind
 );
 part_type!(
-    /// 背景パーツの属性。ワードの構成は[`ObjectPart`]を参照
+    /// 背景パーツの属性。属性データの構成は[`ObjectPart`]を参照
     MapPart,
     MapKind
 );
@@ -560,8 +563,8 @@ impl ObjectPart {
         Ok(())
     }
 
-    /// 動作属性。`Random`と`LocalGate`では、同じワードを別の用途に使うため意味を
-    /// 持たない
+    /// 動作属性。`Random`と`LocalGate`では、同じオフセットを別の用途に使うため
+    /// 意味を持たない
     pub fn movement(&self) -> Movement {
         Movement::from_code(self.words[W_MOVEMENT])
     }
@@ -590,11 +593,10 @@ impl ObjectPart {
     }
 }
 
-/// 背景パーツまたは物体パーツの属性のテーブル。パーツの番号はテーブルの中の位置なので、
-/// 番号の途中に抜けはない。データがすべて0でも保持する。
-/// パーツの位置をずらすことはないため、[`Layer`](crate::Layer)から参照している
-/// 番号は変わらない。パーツの「削除」は、[`clear`](PartTable::clear)で枠の全ワードを0に
-/// することを指す
+/// 背景パーツまたは物体パーツのテーブル。1つのエントリが1つのパーツを表し、パーツ番号は、
+/// 先頭のエントリを0番として数えた順番である。[`clear`](PartTable::clear)で削除しても、
+/// 属性データがすべて0のエントリとして残り、後ろを前に詰めないため、ほかのパーツの番号は
+/// 変わらない
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PartTable<P> {
     parts: Vec<P>,
@@ -611,13 +613,13 @@ impl<P: PartChunk> PartTable<P> {
         self.parts.iter().map(|p| *p.words_ref()).collect()
     }
 
-    /// テーブルの末尾を超えている場合は`None`を返す。未定義の空の枠は`Some`になるため、
+    /// テーブルの末尾を超えている場合は`None`を返す。未定義の空のエントリは`Some`になるため、
     /// 区別には[`is_defined`](Self::is_defined)を使う
     pub fn get(&self, id: u16) -> Option<&P> {
         self.parts.get(usize::from(id))
     }
 
-    /// その場でパーツを編集する。空の枠にパーツを定義するときは、番号もパーツに書き込む
+    /// その場でパーツを編集する。空のエントリにパーツを定義するときは、番号もパーツに書き込む
     /// [`put`](Self::put)を使う
     pub fn get_mut(&mut self, id: u16) -> Option<&mut P> {
         self.parts.get_mut(usize::from(id))
@@ -626,8 +628,8 @@ impl<P: PartChunk> PartTable<P> {
     /// `id`番に`part`を格納し、元の内容を置き換える。エディタでは空いている番号を自由に
     /// 選べるため、`id`がテーブルの末尾を超えている場合は、間を空のパーツで補う
     ///
-    /// パーツ番号0や、データがすべて0のパーツも受け付ける。新しいパーツを定義するときは、これらを
-    /// エラーにする[`define_object_part`](crate::MapDocument::define_object_part)か
+    /// パーツ番号0や、属性データがすべて0のパーツも受け付ける。新しいパーツを定義するときは、
+    /// これらをエラーにする[`define_object_part`](crate::MapDocument::define_object_part)か
     /// [`define_map_part`](crate::MapDocument::define_map_part)を使う
     pub fn put(&mut self, id: u16, mut part: P) -> Result<(), EditError> {
         let index = usize::from(id);
@@ -645,8 +647,8 @@ impl<P: PartChunk> PartTable<P> {
         Ok(())
     }
 
-    /// パーツを末尾に追加し、その番号を返す。[`put`](Self::put)と同じく、ワード0に番号を
-    /// 書き込み、内容は確認しない
+    /// パーツを末尾に追加し、その番号を返す。[`put`](Self::put)と同じく、属性データに
+    /// パーツ番号を書き込み、内容は確認しない
     pub fn push(&mut self, mut part: P) -> Result<u16, EditError> {
         if self.parts.len() >= MAX_PARTS {
             return Err(EditError::TooManyParts);
@@ -657,7 +659,7 @@ impl<P: PartChunk> PartTable<P> {
         Ok(id)
     }
 
-    /// 枠の全ワードを0にして、未定義に戻す。他のパーツの番号は変わらない。`id`が
+    /// エントリの属性データをすべて0にして、未定義に戻す。他のパーツの番号は変わらない。`id`が
     /// テーブルの末尾を超えている場合は`false`を返す
     pub fn clear(&mut self, id: u16) -> bool {
         match self.parts.get_mut(usize::from(id)) {
@@ -669,8 +671,10 @@ impl<P: PartChunk> PartTable<P> {
         }
     }
 
-    /// `id`番が定義済みかどうか。データがすべて0の枠と、「何もない」ことを表す
+    /// `id`番が定義済みかどうか。属性データがすべて0のエントリと、「何もない」ことを表す
     /// パーツ番号0は、未定義として扱う
+    ///
+    /// 番号だけが残ったパーツ（[`ObjectPart`]を参照）は、定義済みとして扱う
     pub fn is_defined(&self, id: u16) -> bool {
         id != 0
             && self
@@ -685,12 +689,12 @@ impl<P: PartChunk> PartTable<P> {
             .filter(|&id| self.is_defined(id))
     }
 
-    /// 空の枠も含む、すべてのパーツと番号
+    /// 空のエントリも含む、すべてのパーツと番号
     pub fn iter(&self) -> impl Iterator<Item = (u16, &P)> {
         self.parts.iter().enumerate().map(|(i, p)| (i as u16, p))
     }
 
-    /// 枠の数。パーツ番号0と空の枠も含む
+    /// エントリの数。パーツ番号0と空のエントリも含む
     pub fn len(&self) -> usize {
         self.parts.len()
     }
@@ -700,6 +704,9 @@ impl<P: PartChunk> PartTable<P> {
     }
 }
 
+/// 属性データにパーツ番号を書き込む。属性データがすべて0のエントリは、未定義のまま残す。
+/// オリジナルのマップ作成ツールは、パーツ番号が0でない最後のパーツまでを保存するため、番号が
+/// ないと末尾のパーツが失われる
 fn stamp_id<P: PartChunk>(part: &mut P, id: u16) {
     let words = part.words_mut_ref();
     if words.iter().any(|&w| w != 0) {
@@ -707,7 +714,7 @@ fn stamp_id<P: PartChunk>(part: &mut P, id: u16) {
     }
 }
 
-/// [`PartTable`]が、要素のパーツのワードを読み書きするための内部実装
+/// [`PartTable`]が、格納しているパーツの属性データを読み書きするための内部実装
 pub trait PartChunk {
     fn from_words(words: ChunkWords) -> Self;
     fn words_ref(&self) -> &ChunkWords;

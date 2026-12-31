@@ -22,7 +22,7 @@ const HEADER_BYTES: usize = 90;
 const HEADER_BYTES_BEFORE_29: usize = 100;
 const SIZE_BEFORE_28: usize = 71;
 
-// 現在のバージョンと位置が異なるヘッダー
+// 現在のバージョンとオフセットが異なるヘッダーのフィールド
 const B_MAP_PART_COUNT: usize = 3;
 const B_OBJECT_PART_COUNT: usize = 4;
 const B_PLAYER_X: usize = 5;

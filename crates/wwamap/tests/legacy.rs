@@ -54,7 +54,7 @@ fn old_file(version: u8, password: &str) -> Vec<u8> {
     object[5] = 10; // メッセージ番号
     object[16] = 3; // 座標ではなく動作属性
 
-    // 出現パーツの最初の枠と最後。それぞれ(パーツ番号, レイヤー)と(x, y)を表す
+    // 最初と最後の出現パーツ。それぞれ(パーツ番号, レイヤー)と(x, y)を表す
     object[20] = u16::from_le_bytes([200, AppearLayer::Map.code() as u8]);
     object[21] = u16::from_le_bytes([PLAYER, RELATIVE + 1]);
     object[38] = u16::from_le_bytes([7, AppearLayer::Object.code() as u8]);

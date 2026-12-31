@@ -85,13 +85,13 @@ pub enum EditError {
     TooManyParts,
     /// パーツ番号0の定義。「何もない」ことを表す番号なので、定義できない
     ReservedPartId,
-    /// データがすべて0で、空の枠と区別できないパーツ
+    /// 属性データがすべて0で、空のエントリと区別できないパーツ
     EmptyPart,
     /// メッセージテーブルの要素数以上のメッセージ番号
     NoSuchMessage { index: u16, count: u16 },
     /// その項目に保存できる範囲の外の数値
     ValueOutOfRange { value: i32, min: i32, max: i32 },
-    /// 範囲外の枠の番号。この枠の数は、パーツごとに決まっている
+    /// 出現パーツや追加のシステムメッセージなど、個数の決まっているものの範囲外の番号
     NoSuchSlot { index: usize, count: usize },
     /// パーツの種類にない項目か、専用のメソッドがある項目
     NotApplicable,
@@ -105,7 +105,7 @@ pub enum EditError {
 }
 
 impl EditError {
-    /// `min..=max`の範囲にある`value`を、ワードに変換する
+    /// `min..=max`の範囲にある`value`を、`u16`に変換する
     pub(crate) fn check_range(value: i32, min: i32, max: i32) -> Result<u16, Self> {
         if (min..=max).contains(&value) {
             Ok(value as u16)

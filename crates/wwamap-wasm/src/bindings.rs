@@ -226,8 +226,8 @@ struct PartInfo {
     /// 物体のアニメーションの2コマ目。形式は`image`と同じで、(0, 0)は2コマ目が
     /// ないことを表す
     image_alt: PointData,
-    /// 種類、画像、生命力などの属性を、ファイルと同じ60ワード（1ワードは2バイト）で
-    /// 表した配列。編集して、`putObjectPart`か`putMapPart`に渡すこともできる
+    /// 種類、画像、生命力などの属性を、ファイルと同じ形式で表した属性データ（2バイトの
+    /// 値60個）。編集して、`putObjectPart`か`putMapPart`に渡すこともできる
     words: Vec<u16>,
 }
 
@@ -445,7 +445,7 @@ impl WwaDocument {
             .map_err(edit_err)
     }
 
-    /// 最初から持っているアイテムの物体番号12個。0は空の枠を表す
+    /// 最初から持っているアイテムの物体番号12個。0は空きを表す
     #[wasm_bindgen(js_name = initialItems)]
     pub fn initial_items(&self) -> Vec<u8> {
         self.0.initial_items().to_vec()
@@ -525,8 +525,8 @@ impl WwaDocument {
         self.0.object_layer_mut().set(x, y, id).map_err(edit_err)
     }
 
-    /// 定義済みの物体パーツのすべての番号。番号はテーブルの中の位置なので、途中が
-    /// 抜けていることもある
+    /// 定義済みの物体パーツのすべての番号。未定義の番号は含まないため、連続しないことが
+    /// ある
     #[wasm_bindgen(js_name = objectPartIds)]
     pub fn object_part_ids(&self) -> Vec<u16> {
         self.0.object_parts().defined_ids().collect()
@@ -606,7 +606,7 @@ impl WwaDocument {
 
     /// 物体パーツを作成または変更し、その番号を返す。指定できるのは、`id`と、
     /// `updateObjectPart`で指定できるフィールドである。`id`がない場合は、テーブルの
-    /// 末尾の次の番号を使う。新しいパーツには、`kind`に加えて、`image`など、空の枠と
+    /// 末尾の次の番号を使う。新しいパーツには、`kind`に加えて、`image`など、空のエントリと
     /// 区別できる内容が必要である。不正な値がある場合は、何も変更せずに例外を投げる
     #[wasm_bindgen(js_name = defineObjectPart)]
     pub fn define_object_part(
@@ -656,7 +656,7 @@ impl WwaDocument {
         self.update(PartLayer::Map, id, attrs)
     }
 
-    /// `words`と同じ60ワードの属性を、`id`番の物体パーツとして格納し、元の内容を
+    /// `words`と同じ形式の属性データを、`id`番の物体パーツとして格納し、元の内容を
     /// 置き換える。`id`がテーブルの末尾を超えている場合は、間を空のパーツで補う
     #[wasm_bindgen(js_name = putObjectPart)]
     pub fn put_object_part(&mut self, id: u16, words: &[u16]) -> Result<(), Failure> {

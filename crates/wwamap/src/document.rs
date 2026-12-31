@@ -9,7 +9,7 @@ use crate::strings::{StringTable, RESERVED_MESSAGES};
 use alloc::vec;
 use alloc::vec::Vec;
 
-/// アイテムボックスの枠の数
+/// アイテムボックスに入るアイテムの数
 pub const ITEM_SLOTS: usize = 12;
 /// マップサイズ（1辺のマス数）の最大値
 pub const MAX_MAP_SIZE: u16 = 1001;
@@ -20,8 +20,8 @@ const MAP_SIZE_STEP: u16 = 50;
 /// WWAマップ
 ///
 /// [`parse`](MapDocument::parse)で読み込み、[`to_bytes`](MapDocument::to_bytes)で保存用のバイト列に変換する。
-/// ヘッダーのワード、パーツのワード、パーツの種類のうち、解釈できないものは読み込んだ値の
-/// まま保存する。ヘッダーにある大きさと個数は、保存時に実際のデータから求める
+/// ヘッダーとパーツの属性データのフィールドや、パーツの種類のうち、解釈できないものは
+/// 読み込んだ値のまま保存する。ヘッダーにある大きさと個数は、保存時に実際のデータから求める
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MapDocument {
     header: [u16; HEADER_WORDS],
@@ -258,7 +258,7 @@ impl MapDocument {
     /// すでにメッセージがある場合は置き換える。ただし、他のパーツと共有している場合や、
     /// 予約された番号の場合は、置き換えずに追加する
     ///
-    /// パーツ番号0は[`EditError::ReservedPartId`]、データがすべて0のパーツは
+    /// パーツ番号0は[`EditError::ReservedPartId`]、属性データがすべて0のパーツは
     /// [`EditError::EmptyPart`]になる。失敗した場合は、何も変更しない
     pub fn define_object_part(
         &mut self,

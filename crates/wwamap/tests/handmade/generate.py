@@ -40,7 +40,7 @@ def part(number, kind, last_layer=0):
     words = [0] * PART_WORDS
     words[0], words[3], words[6] = number, kind, 40
     if last_layer:
-        # 最後の出現パーツの枠。パーツ番号、x、y、レイヤーの順に並ぶ
+        # 最後の出現パーツ。パーツ番号、x、y、レイヤーの順に並ぶ
         words[56:60] = [1, 1, 1, last_layer]
     return words
 
@@ -117,7 +117,7 @@ def main():
 
 
 def short_block():
-    """最後のワードがなく、チェックサムは正しいデータ"""
+    """最後の2バイトがなく、チェックサムは正しいデータ"""
     data = bytearray(block()[:-2])
     data[:2] = struct.pack("<H", checksum(data))
     return bytes(data)
