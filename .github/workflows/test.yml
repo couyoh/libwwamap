@@ -3,7 +3,13 @@ name: Test
 on:
   push:
     branches: [main]
+    paths-ignore: &a
+      - "**/*.md"
+      - docs/**
+      - LICENSE
+      - COPYING
   pull_request:
+    paths-ignore: *a
   workflow_call:
 
 permissions:
